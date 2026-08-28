@@ -41,11 +41,66 @@ Angular ofrece hooks para intervenir en el ciclo de vida del componente:
 | `ngOnChanges` | Cuando cambian los `@Input`|
 | `ngOnDestroy` | Antes de destruirlo        |
 
+Orden de ejecución habitual:
+
+1. `constructor`
+2. `ngOnChanges` (solo si hay `@Input`)
+3. `ngOnInit`
+4. `ngDoCheck`, `ngAfterContentInit`, `ngAfterViewInit`
+5. `ngOnDestroy`
+
+## Componentes standalone
+
+En Angular 14+ se introdujo el modo *standalone*, y desde Angular 17 es la opción por defecto en proyectos nuevos. Un componente standalone declara sus dependencias directamente:
+
+```typescript
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-boton',
+  standalone: true,
+  imports: [CommonModule],
+  template: `<button>{{ etiqueta }}</button>`
+})
+export class BotonComponent {
+  etiqueta = 'Pulsar';
+}
+```
+
+Ventajas: menos ficheros de módulo, *tree-shaking* más fino y arranque más simple.
+
+## Estilos en Angular
+
+Los estilos de un componente están aislados por defecto (encapsulación emulated). Puedes cambiar la encapsulación:
+
+```typescript
+@Component({
+  selector: 'app-tarjeta',
+  encapsulation: ViewEncapsulation.None,
+  styles: ['.card { padding: 1rem; }']
+})
+```
+
+- `Emulated` (por defecto): atributos scoped.
+- `ShadowDom`: usa Shadow DOM real.
+- `None`: estilos globales.
+
+## Anti-patrones comunes
+
+- Componentes "gordos" con toda la lógica dentro: mejor delegar a **servicios**.
+- Estilos repetidos: muévelos a variables o a un tema global.
+- Suscripciones sin limpiar en `ngOnDestroy`: causan **memory leaks**.
+
 ## Buenas prácticas
 
 - Un componente por fichero.
 - Usar `standalone: true` en Angular moderno.
 - Mantener plantillas pequeñas y delegar la lógica al servicio.
+
+## Práctica rápida
+
+Crea un componente `contador` con dos botones (`+` y `-`) y muestra el valor con interpolación. Añade un `@Input` con el valor inicial. Esto ejercita componentes, binding y ciclo de vida en un solo ejemplo.
 
 ## Conclusión
 

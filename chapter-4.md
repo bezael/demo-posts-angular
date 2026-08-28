@@ -51,6 +51,73 @@ export class ResaltarDirective {
 }
 ```
 
+## Las nuevas directivas de control flow (Angular 17+)
+
+Desde Angular 17 se recomienda usar el nuevo *control flow* en lugar de las directivas estructurales clásicas:
+
+```html
+@if (cargando) {
+  <div>Cargando…</div>
+} @else {
+  <div>Contenido listo</div>
+}
+
+<ul>
+  @for (item of items; track item.id) {
+    <li>{{ item.nombre }}</li>
+  } @empty {
+    <li>No hay elementos</li>
+  }
+</ul>
+
+@switch (estado) {
+  @case ('ok') { <p>Correcto</p> }
+  @default { <p>Desconocido</p> }
+}
+```
+
+Ventajas: mejor rendimiento, `@empty` integrado y sintaxis más legible. En Angular 18+ las directivas clásicas (`*ngIf`, `*ngFor`) quedan deprecadas para componentes standalone.
+
+## Directivas con inputs (estilo moderno)
+
+Las directivas también pueden recibir inputs como un componente:
+
+```typescript
+@Directive({ selector: '[appTema]' })
+export class TemaDirective {
+  @Input() appTema: 'rojo' | 'azul' = 'azul';
+  @Input('appTemaColor') color = '';
+}
+```
+
+## Buenas prácticas
+
+- Convierte en directiva cualquier comportamiento reutilizable que no necesita plantilla propia.
+- Prefiere `HostBinding` y `HostListener` antes de tocar `ElementRef` directamente.
+- Documenta los inputs y selectores de la directiva.
+- Evita directivas que muten el DOM de formas difíciles de rastrear.
+
+## Ejemplo completo
+
+Una directiva de validación visual:
+
+```html
+<input appValidacionInmediata />
+```
+
+```typescript
+@Directive({ selector: '[appValidacionInmediata]' })
+export class ValidacionDirective {
+  @HostBinding('class.is-invalid') invalido = false;
+
+  constructor(private el: ElementRef) {}
+
+  @HostListener('blur') onBlur() {
+    this.invalido = !this.el.nativeElement.value;
+  }
+}
+```
+
 ## Conclusión
 
-Las directivas dan gran flexibilidad al DOM. En el capítulo 5 hablaremos de los pipes.
+Las directivas dan gran flexibilidad al DOM. Con el *control flow* moderno y las directivas propias bien diseñadas tendrás plantillas expresivas y limpias. En el capítulo 5 hablaremos de los pipes.
